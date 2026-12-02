@@ -50,7 +50,7 @@ that plays full days while checking invariants.
   public ECR (`latest`, the commit SHA, and semver tags for `v*`). It authenticates through GitHub OIDC with the
   `swag-rush` stack's push role; no repo variables are needed (they're optional overrides).
 - **Infra & Kubernetes:** everything is in [`deploy/`](deploy/): `deploy/terraform` (ECR Public repo + push role),
-  `deploy/kubernetes` (Deployment/Service/Ingress/PDB) and `deploy/plural` (the Plural GitRepository, stack and
-  ServiceDeployment that apply them to `ekslab-prod` from this repo). Bootstrap once with
-  `kubectl apply -f deploy/plural/swag-rush.yaml` on the Plural mgmt cluster; see [deploy/README.md](deploy/README.md).
+  `deploy/kubernetes` (Deployment/Service/Ingress/PDB) and `deploy/plural` (the Plural stack and ServiceDeployment that
+  apply them to `ekslab-prod`), synced by Plural from this repo. `deploy/bootstrap.yaml` is the one-time pointer;
+  see [deploy/README.md](deploy/README.md).
 - **URL:** https://swag-rush.lab.pocs.plural.sh (Traefik ingress, cert-manager `dns01` TLS, external-dns record).

@@ -1,22 +1,9 @@
-# Plural resources that deploy Swag Rush from this public repo. Apply once to the Plural management cluster:
-#
-#   kubectl apply -f deploy/plural/swag-rush.yaml
-#
-# After that, everything is GitOps from this repo's main branch:
+# Plural resources that publish and run Swag Rush. Synced onto the Plural mgmt cluster by the `swag-rush-bootstrap`
+# ServiceDeployment (deploy/bootstrap.yaml), so any change merged here rolls out by GitOps:
 #   - InfrastructureStack swag-rush  -> runs deploy/terraform (ECR Public repo + GitHub OIDC push role), needs approval
 #   - ServiceDeployment   swag-rush  -> applies deploy/kubernetes to ekslab-prod
 #     (https://swag-rush.lab.pocs.plural.sh; lab.pocs.plural.sh is ekslab-prod's external-dns zone)
-#
-# Assumes the Plural `infra` namespace and the `mgmt` / `ekslab-prod` Cluster resources exist there (standard Plural
-# bootstrap layout).
-apiVersion: deployments.plural.sh/v1alpha1
-kind: GitRepository
-metadata:
-  name: swag-rush
-  namespace: infra
-spec:
-  url: https://github.com/pluralsh-demos/fluffy-succotash.git # public, no credentials needed
----
+# Both use the `swag-rush` GitRepository (this public repo) defined in deploy/bootstrap.yaml.
 apiVersion: deployments.plural.sh/v1alpha1
 kind: InfrastructureStack
 metadata:

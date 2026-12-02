@@ -4,18 +4,22 @@ Everything needed to publish and run Swag Rush lives in this public repo and is 
 
 | Path | Applied as | What |
 |---|---|---|
-| `plural/swag-rush.yaml` | `kubectl apply` once on the Plural mgmt cluster | GitRepository (this repo), InfrastructureStack and ServiceDeployment below |
+| `bootstrap.yaml` | Once: `kubectl apply` on the Plural mgmt cluster, or committed to the fleet's GitOps bootstrap folder | GitRepository (this public repo) + `swag-rush-bootstrap` ServiceDeployment that syncs `plural/` |
+| `plural/swag-rush.yaml` | Synced by `swag-rush-bootstrap` on every merge to `main` | The InfrastructureStack and ServiceDeployment below |
 | `terraform/` | Plural `InfrastructureStack` `swag-rush` (mgmt cluster) | ECR **Public** repo `swag-rush` (us-east-1) + IAM role GitHub Actions assumes via OIDC to push (only `main` and `v*` tags of this repo) |
 | `kubernetes/` | Plural `ServiceDeployment` `swag-rush` → `ekslab-prod` | Deployment (2 replicas, non-root, read-only FS), Service, PDB, Ingress |
 
 ## Bootstrap (one time)
 
+`bootstrap.yaml` only points Plural at this repo; everything else is synced from `plural/` on `main`. Either:
+
 ```bash
-kubectl apply -f deploy/plural/swag-rush.yaml   # against the Plural management cluster
+kubectl apply -f deploy/bootstrap.yaml   # against the Plural management cluster
 ```
 
-Then approve the `swag-rush` stack run in the Plural console. From then on, changes merged to `main` here roll out
-automatically.
+or commit the same file into the fleet's GitOps bootstrap folder. The `ekslab` lab does the latter
+(`plrl-eksdemo-mgmt/bootstrap/apps/swag-rush.yaml`). Then approve the `swag-rush` stack run in the Plural console.
+From then on, changes merged to `main` here roll out automatically.
 
 ## Templating
 
