@@ -1,0 +1,28 @@
+# TLS via cert-manager's `dns01` ClusterIssuer (defined in the cluster fleet's infra repo; Route53 DNS-01), which works with
+# any ingress class; `letsencrypt-prod` would not, its HTTP-01 solver is pinned to the `nginx` class.
+# external-dns publishes the host from spec.rules into the lab.pocs.plural.sh zone.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: swag-rush
+  labels:
+    app.kubernetes.io/name: swag-rush
+  annotations:
+    cert-manager.io/cluster-issuer: dns01
+spec:
+  ingressClassName: traefik
+  tls:
+  - hosts:
+    - {{ configuration.hostname }}
+    secretName: swag-rush-tls
+  rules:
+  - host: {{ configuration.hostname }}
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: swag-rush
+            port:
+              name: http

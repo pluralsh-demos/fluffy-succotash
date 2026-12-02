@@ -48,7 +48,7 @@ that plays full days while checking invariants.
 - **Image:** `.github/workflows/release.yml` runs the tests, then builds `linux/amd64` + `linux/arm64` and pushes to
   public ECR (`latest`, the commit SHA, and semver tags for `v*`). It authenticates through GitHub OIDC; set the repo
   variables `AWS_ROLE_ARN` and `ECR_REPOSITORY_URI` from the `swag-rush` stack outputs.
-- **Infra & Kubernetes:** live in [`plrl-eksdemo-mgmt`](https://github.com/pluralsh-demos/plrl-eksdemo-mgmt):
-  `terraform/swag-rush` (ECR Public repo + push role), `services/swag-rush` (Deployment/Service/Ingress/PDB) and
-  `bootstrap/apps/swag-rush.yaml` (Plural ServiceDeployment to `ekslab-prod`).
+- **Infra & Kubernetes:** in [`deploy/`](deploy/) (applied by Plural from this public repo):
+  `deploy/terraform` (ECR Public repo + push role) and `deploy/kubernetes` (Deployment/Service/Ingress/PDB),
+  deployed to `ekslab-prod`.
 - **URL:** https://swag-rush.lab.pocs.plural.sh (Traefik ingress, cert-manager `dns01` TLS, external-dns record).
