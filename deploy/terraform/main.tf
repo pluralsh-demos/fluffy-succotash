@@ -22,7 +22,11 @@ resource "aws_iam_openid_connect_provider" "github" {
 }
 
 locals {
-  github_oidc_arn = var.create_github_oidc_provider ? aws_iam_openid_connect_provider.github[0].arn : "arn:aws:iam::${data.aws_caller_identity.current.account_id}:oidc-provider/token.actions.githubusercontent.com"
+  github_oidc_arn   = var.create_github_oidc_provider ? aws_iam_openid_connect_provider.github[0].arn : "arn:aws:iam::${data.aws_caller_identity.current.account_id}:oidc-provider/token.actions.githubusercontent.com"
+  github_repo_parts = split("/", var.github_repository)
+  # Repos created after 2026-07-15 (and older repos that opt in) emit
+  # repo:OWNER@OWNER_ID/REPO@REPO_ID:ref:... — the name-only subject never matches.
+  github_oidc_subject = "repo:${local.github_repo_parts[0]}@${var.github_owner_id}/${local.github_repo_parts[1]}@${var.github_repository_id}"
 }
 
 data "aws_iam_policy_document" "trust" {
@@ -37,13 +41,15 @@ data "aws_iam_policy_document" "trust" {
       variable = "token.actions.githubusercontent.com:aud"
       values   = ["sts.amazonaws.com"]
     }
-    # Only the default branch and version tags of the game repo may push.
+    # Only the default branch and version tags of this repo may push.
+    # Subject confirmed via the repo's OIDC customization:
+    # repo:pluralsh-demos@126113327/fluffy-succotash@1480036355
     condition {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
       values = [
-        "repo:${var.github_repository}:ref:refs/heads/main",
-        "repo:${var.github_repository}:ref:refs/tags/v*",
+        "${local.github_oidc_subject}:ref:refs/heads/main",
+        "${local.github_oidc_subject}:ref:refs/tags/v*",
       ]
     }
   }
