@@ -1,0 +1,67 @@
+# Plural resources that deploy Swag Rush from this public repo. Apply once to the Plural management cluster:
+#
+#   kubectl apply -f deploy/plural/swag-rush.yaml
+#
+# After that, everything is GitOps from this repo's main branch:
+#   - InfrastructureStack swag-rush  -> runs deploy/terraform (ECR Public repo + GitHub OIDC push role), needs approval
+#   - ServiceDeployment   swag-rush  -> applies deploy/kubernetes to ekslab-prod
+#     (https://swag-rush.lab.pocs.plural.sh; lab.pocs.plural.sh is ekslab-prod's external-dns zone)
+#
+# Assumes the Plural `infra` namespace and the `mgmt` / `ekslab-prod` Cluster resources exist there (standard Plural
+# bootstrap layout).
+apiVersion: deployments.plural.sh/v1alpha1
+kind: GitRepository
+metadata:
+  name: swag-rush
+  namespace: infra
+spec:
+  url: https://github.com/pluralsh-demos/fluffy-succotash.git # public, no credentials needed
+---
+apiVersion: deployments.plural.sh/v1alpha1
+kind: InfrastructureStack
+metadata:
+  name: swag-rush
+  namespace: infra
+spec:
+  name: swag-rush
+  detach: false
+  type: TERRAFORM
+  approval: true
+  manageState: true
+  actor: console@plural.sh
+  repositoryRef:
+    name: swag-rush
+    namespace: infra
+  clusterRef:
+    name: mgmt
+    namespace: infra
+  git:
+    ref: main
+    folder: deploy/terraform
+---
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceDeployment
+metadata:
+  name: swag-rush
+  namespace: infra
+spec:
+  name: swag-rush
+  namespace: swag-rush
+  git:
+    folder: deploy/kubernetes
+    ref: main
+  repositoryRef:
+    kind: GitRepository
+    name: swag-rush
+    namespace: infra
+  imports:
+  - stackRef:
+      name: swag-rush
+      namespace: infra
+  configuration:
+    hostname: swag-rush.lab.pocs.plural.sh
+    imageTag: latest # or a commit SHA pushed by .github/workflows/release.yml, for pinned rollouts
+  clusterRef:
+    kind: Cluster
+    name: ekslab-prod
+    namespace: infra
