@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Swag Rush: Strip Run</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎒</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div id="score">$0</div>
+      <div id="bag">BAG 0 / 12</div>
+      <div id="hype"></div>
+    </div>
+    <div class="hud-center"><div id="clock">08:00 AM</div><div id="msg"></div></div>
+    <div class="hud-right"><canvas id="minimap" width="140" height="300"></canvas><div id="sound">🔊 M</div></div>
+  </div>
+
+  <div id="overlay">
+    <div class="panel">
+      <h1>SWAG RUSH<span>STRIP RUN</span></h1>
+      <p class="tag">It's conference week in Vegas. Seven venues. One day. Infinite hoodies.</p>
+      <ul class="howto">
+        <li><b>WASD / Arrows</b> run &nbsp; <b>Shift</b> sprint &nbsp; <b>E</b> enter/exit venue &nbsp; <b>Space</b> throw swag &nbsp; <b>M</b> mute</li>
+        <li>Grab swag inside every venue. Your bag holds 12; drop it off at your <b>Hotel Locker</b> to bank points.</li>
+        <li>Don't get flattened on the Boulevard. Grab too fast and <b>Booth Staff</b> chase you &mdash; <b>throw swag at them</b> to distract them and escape (you toss your cheapest item).</li>
+        <li>Coffee = speed boost. Catch the <b>Shuttle</b> stops to warp between venues.</li>
+      </ul>
+      <button id="start">START RUNNING</button>
+      <div id="best"></div>
+    </div>
+  </div>
+
+  <div id="touch" class="hidden">
+    <div id="stick"><div id="knob"></div></div>
+    <button id="tbtn-e">E</button>
+    <button id="tbtn-sprint">RUN</button>
+    <button id="tbtn-throw">THROW</button>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
