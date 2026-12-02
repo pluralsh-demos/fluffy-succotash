@@ -1,0 +1,13 @@
+{
+  "name": "swag-rush",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Swag Rush: Strip Run — top-down swag collecting game on the Las Vegas Strip",
+  "scripts": {
+    "start": "node tests/serve.mjs",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}
