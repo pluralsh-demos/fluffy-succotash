@@ -35,6 +35,7 @@ the real-time loop and step the simulation deterministically (Math.random is see
 npm ci
 npx playwright install chromium      # or point at a system browser: CHROMIUM_PATH=/usr/bin/chromium
 npm test
+BASE_URL=https://swag-rush.lab.pocs.plural.sh npm test   # same suite against a deployed copy
 ```
 
 Coverage: boot, movement/collision, map reachability (BFS from spawn to every door), venues, pickups and restock,
