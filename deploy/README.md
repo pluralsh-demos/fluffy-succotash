@@ -28,14 +28,12 @@ automatically.
 Ingress: `ingressClassName: traefik`, TLS secret `swag-rush-tls` issued by cert-manager's `dns01` ClusterIssuer
 (Route53 DNS-01, so it works with any ingress class); external-dns publishes the host into `lab.pocs.plural.sh`.
 
-## Wire up publishing
+## Publishing
 
-After the stack applies, set its outputs on this repo so the workflow can push:
-
-```bash
-gh variable set AWS_ROLE_ARN       --body <push_role_arn>
-gh variable set ECR_REPOSITORY_URI --body <repository_uri>
-```
+No setup needed: once the stack has applied, `.github/workflows/release.yml` assumes the deterministic push role
+(`arn:aws:iam::418295709213:role/swag-rush-ecr-public-push`) and looks up the repository URI itself. Re-run the latest
+`release` run on `main` (or push to `main`) to publish. Set repo variables `AWS_ROLE_ARN` / `ECR_REPOSITORY_URI` only
+to override those defaults.
 
 Pre-flight checks on `ekslab-prod` (not verifiable from outside the cluster): an IngressClass named `traefik` exists,
 and the `dns01` ClusterIssuer is installed. If the AWS account already has the GitHub OIDC provider

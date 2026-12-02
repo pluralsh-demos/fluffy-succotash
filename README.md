@@ -46,8 +46,8 @@ that plays full days while checking invariants.
 ## Release & deploy
 
 - **Image:** `.github/workflows/release.yml` runs the tests, then builds `linux/amd64` + `linux/arm64` and pushes to
-  public ECR (`latest`, the commit SHA, and semver tags for `v*`). It authenticates through GitHub OIDC; set the repo
-  variables `AWS_ROLE_ARN` and `ECR_REPOSITORY_URI` from the `swag-rush` stack outputs.
+  public ECR (`latest`, the commit SHA, and semver tags for `v*`). It authenticates through GitHub OIDC with the
+  `swag-rush` stack's push role; no repo variables are needed (they're optional overrides).
 - **Infra & Kubernetes:** everything is in [`deploy/`](deploy/): `deploy/terraform` (ECR Public repo + push role),
   `deploy/kubernetes` (Deployment/Service/Ingress/PDB) and `deploy/plural` (the Plural GitRepository, stack and
   ServiceDeployment that apply them to `ekslab-prod` from this repo). Bootstrap once with
