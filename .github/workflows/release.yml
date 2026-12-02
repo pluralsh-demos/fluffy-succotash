@@ -1,8 +1,8 @@
 # Test, then build and push the game image to public ECR (public.ecr.aws).
 #
-# One-time setup (values are outputs of the `swag-rush` Plural stack in plrl-eksdemo-mgmt/terraform/swag-rush):
-#   gh variable set AWS_ROLE_ARN       --body <push_role_arn>
-#   gh variable set ECR_REPOSITORY_URI --body <repository_uri>
+# Works with zero setup once the `swag-rush` Plural stack (deploy/terraform) has applied: the push role ARN is
+# deterministic and the public repository URI is looked up after login. Override either with repo variables
+# AWS_ROLE_ARN / ECR_REPOSITORY_URI if the stack is deployed to a different account or under a different name.
 name: release
 
 on:
@@ -13,6 +13,10 @@ on:
 
 permissions:
   contents: read
+
+env:
+  AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN || 'arn:aws:iam::418295709213:role/swag-rush-ecr-public-push' }}
+  ECR_REPOSITORY_NAME: swag-rush
 
 jobs:
   test:
@@ -46,17 +50,26 @@ jobs:
       - uses: actions/checkout@v4
       - uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
           aws-region: us-east-1 # ECR Public lives in us-east-1
       - uses: aws-actions/amazon-ecr-login@v2
         with:
           registry-type: public
+      - name: Resolve repository URI
+        id: repo
+        env:
+          OVERRIDE: ${{ vars.ECR_REPOSITORY_URI }}
+        run: |
+          uri="${OVERRIDE:-$(aws ecr-public describe-repositories --region us-east-1 \
+            --repository-names "$ECR_REPOSITORY_NAME" --query 'repositories[0].repositoryUri' --output text)}"
+          echo "uri=$uri" >> "$GITHUB_OUTPUT"
+          echo "Publishing to $uri" >> "$GITHUB_STEP_SUMMARY"
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
       - id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ vars.ECR_REPOSITORY_URI }}
+          images: ${{ steps.repo.outputs.uri }}
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=sha,format=long,prefix=
