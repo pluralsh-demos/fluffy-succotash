@@ -1,0 +1,30 @@
+# One-time bootstrap for Swag Rush on a Plural fleet, applied against the Plural mgmt cluster:
+#   kubectl apply -f https://raw.githubusercontent.com/pluralsh-demos/fluffy-succotash/main/deploy/bootstrap.yaml
+# It only points Plural at this public repo; everything else is synced from deploy/plural on main.
+apiVersion: deployments.plural.sh/v1alpha1
+kind: GitRepository
+metadata:
+  name: swag-rush
+  namespace: infra
+spec:
+  url: https://github.com/pluralsh-demos/fluffy-succotash.git # public, no credentials needed
+---
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceDeployment
+metadata:
+  name: swag-rush-bootstrap
+  namespace: infra
+spec:
+  name: swag-rush-bootstrap
+  namespace: infra
+  git:
+    folder: deploy/plural
+    ref: main
+  repositoryRef:
+    kind: GitRepository
+    name: swag-rush
+    namespace: infra
+  clusterRef:
+    kind: Cluster
+    name: mgmt
+    namespace: infra
